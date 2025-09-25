@@ -1,0 +1,39 @@
+services:
+  db_postgres:
+    image: postgres:latest
+    container_name: db_postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db-postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345
+      POSTGRES_DB: neos_users
+      POSTGRES_ALLOW_EMPTY_PASSWORD: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d neos_users"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db_postgres
+
+  app:
+    depends_on:
+      db_postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db_postgres:5432/neos_users
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 12345
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver

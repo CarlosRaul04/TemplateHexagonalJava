@@ -1,0 +1,51 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="1" author="CR"> <!-- Cambia esto a tu nombre o identificador -->
+        <createTable tableName="users">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(255)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="plan" type="VARCHAR(255)"> <!-- Almacenado como String (BASIC, PREMIUM, ENTERPRISE) -->
+                <constraints nullable="false"/>
+            </column>
+            <column name="phone" type="VARCHAR(255)"/>
+            <column name="address" type="VARCHAR(255)"/>
+            <column name="company_id" type="VARCHAR(255)"/>
+            <column name="employee_count" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="2" author="CR"> <!-- Cambia esto a tu nombre o identificador -->
+        <insert tableName="users">
+            <column name="name" value="Alice Smith"/>
+            <column name="email" value="alice@example.com"/>
+            <column name="plan" value="BASIC"/>
+        </insert>
+        <insert tableName="users">
+            <column name="name" value="Bob Johnson"/>
+            <column name="email" value="bob@example.com"/>
+            <column name="plan" value="PREMIUM"/>
+            <column name="phone" value="111-222-3333"/>
+            <column name="address" value="123 Main St"/>
+        </insert>
+        <insert tableName="users">
+            <column name="name" value="Charlie Brown"/>
+            <column name="email" value="charlie@example.com"/>
+            <column name="plan" value="ENTERPRISE"/>
+            <column name="phone" value="444-555-6666"/>
+            <column name="address" value="456 Oak Ave"/>
+            <column name="company_id" value="COMP_XYZ"/>
+            <column name="employee_count" value="150"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
