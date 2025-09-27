@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://db_postgres:5432/neos_users
+    username: postgres
+    password: 12345
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none  # Liquibase maneja el schema
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/changelog-master.xml

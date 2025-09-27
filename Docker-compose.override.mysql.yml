@@ -1,16 +1,18 @@
+version: "3.8"
+
 services:
   db_mysql:
     image: mysql:8.0
     container_name: db_mysql
     ports:
       - "3307:3306"
-    volumes:
-      - ./db-mysql-data:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: 12345
       MYSQL_DATABASE: neos_users
       MYSQL_USER: user
       MYSQL_PASSWORD: 12345
+    volumes:
+      - db_mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root --password=12345"]
       interval: 5s
@@ -18,11 +20,20 @@ services:
       retries: 10
 
   app:
+    build: .
+    container_name: users_app_mysql
+    ports:
+      - "8080:8080"
     depends_on:
       db_mysql:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: dev-mysql
       SPRING_DATASOURCE_URL: jdbc:mysql://db_mysql:3306/neos_users
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: 12345
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+    restart: always
+
+volumes:
+  db_mysql_data:

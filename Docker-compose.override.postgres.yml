@@ -1,16 +1,17 @@
+version: "3.8"
+
 services:
   db_postgres:
-    image: postgres:latest
+    image: postgres:18
     container_name: db_postgres
     ports:
       - "5432:5432"
-    volumes:
-      - ./db-postgres-data:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 12345
       POSTGRES_DB: neos_users
-      POSTGRES_ALLOW_EMPTY_PASSWORD: "no"
+    volumes:
+      - db_postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d neos_users"]
       interval: 5s
@@ -29,11 +30,22 @@ services:
       - db_postgres
 
   app:
+    build: .
+    container_name: users_app
+    ports:
+      - "8080:8080"
     depends_on:
       db_postgres:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: dev
       SPRING_DATASOURCE_URL: jdbc:postgresql://db_postgres:5432/neos_users
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 12345
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+      # opcional: forzar liquibase desde env si lo deseas (pero preferible en application-dev.yml)
+      SPRING_LIQUIBASE_ENABLED: "true"
+    restart: always
+
+volumes:
+  db_postgres_data:
